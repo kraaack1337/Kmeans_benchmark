@@ -1,4 +1,7 @@
 #include "matrix.hpp"
+#include <cstddef>
+#include <stdexcept>
+
 
 Matrix::Matrix(size_t r, size_t c) : rows(r), cols(c), data(r * c) {} 
 
@@ -38,4 +41,28 @@ std::ostream& operator<<(std::ostream& os, const Matrix& m) {
     }
 
     return os;
+}
+
+ Matrix Matrix::load_matrix(const std::string &filename){ 
+
+    std::fstream file(filename);
+
+    if (!file.is_open()){
+        throw std::runtime_error("Cannot open file:" + filename);
+    }
+
+    size_t N, D;
+
+    file >> N; file >> D;
+
+    Matrix res(N, D);
+
+    for (size_t i = 0; i < N; i++){
+        for (size_t j = 0; j < D; j++){
+            file >> res(i, j);
+        }
+    }
+
+    file.close();
+    return res;
 }

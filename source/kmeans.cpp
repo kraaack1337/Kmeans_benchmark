@@ -1,6 +1,8 @@
 #include "kmeans.hpp"
 #include <algorithm>
 
+#define NUMBER_PRINTABLE 10
+
 std::ostream& operator<<(std::ostream& os, const Kmeans_res& res) {
 
     os << "Converged in: " << res.iter << " iterations\n";
@@ -8,7 +10,7 @@ std::ostream& operator<<(std::ostream& os, const Kmeans_res& res) {
     os << "Centroids:" << res.centroids << "\n";
     os << "Assigments:" << '\n';
 
-    for (size_t i = 0; i < res.assigments.size(); i++){
+    for (size_t i = 0; i < NUMBER_PRINTABLE; i++){
 
         os << "(x_" << i << " klast - " << res.assigments[i] << ")";
 
@@ -93,7 +95,7 @@ Kmeans_res LLoid_algorithm(const Matrix& X, size_t K, size_t I_max, TELEM eps){
            }
         }
 
-        for (size_t k = 0; k < K; k++){
+        for (size_t k = 0; k < K; k++){ 
             
             if (count[k] != 0){
 
@@ -109,11 +111,12 @@ Kmeans_res LLoid_algorithm(const Matrix& X, size_t K, size_t I_max, TELEM eps){
             else {
 
                 for (size_t j = 0; j < D; j++){
-                    new_centroids(k, j) = centroids(k, j);
+                    new_centroids(k, j) = centroids(k, j); 
                 }
             }
         }
-        centroids = new_centroids;
+
+        centroids = new_centroids; //работает правило 0, а для std::vector существует глубокое копирование
 
         if (delta < eps){
             iter_res = iter + 1;

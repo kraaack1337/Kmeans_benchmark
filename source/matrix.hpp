@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <vector>
 #include <ostream>
+#include "fstream"
 
 using TELEM = double;
 class Matrix{
@@ -30,5 +31,6 @@ class Matrix{
     
     void zero();
 
+    static Matrix load_matrix(const std::string& filename);
     friend std::ostream& operator<<(std::ostream& os, const Matrix& m);
 };
