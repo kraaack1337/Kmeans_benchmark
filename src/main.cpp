@@ -1,53 +1,63 @@
 #include "kmeans.hpp"
 #include "matrix.hpp"
 #include <chrono>
-#include <cstddef>
 #include <fstream>
 
 
 #define I_MAX 500
 #define EPS 0.000001
 
-void run_test(const std::string& filename, size_t K){
+void run_benchmark(const std::string& filename, uint64_t K, uint64_t seed = 1, bool save_results = false) {
 
-  std::cout << "Run test" << filename << '\n';
+    Matrix X = Matrix::load_binary(filename);
+    std::cout << "Loaded: " << X.get_rows() << " x " << X.get_cols() << "\n";
+    
+    // Замер Scalar
+    
+    /*
+    auto t1 = std::chrono::high_resolution_clock::now();
+    Kmeans_res res_scalar = LLoid_algorithm_scalar(X, K, I_MAX, (TELEM)EPS, seed);
+    auto t2 = std::chrono::high_resolution_clock::now();
+    double time_scalar = std::chrono::duration<double>(t2 - t1).count();
+    */
 
-  Matrix X = Matrix::load_matrix(filename);
+    // Замер Parallel + SIMD 
+    auto t3 = std::chrono::high_resolution_clock::now();
+    Kmeans_res res_omp = LLoid_algorithm_omp(X, K, I_MAX, (TELEM)EPS, seed);
+    auto t4 = std::chrono::high_resolution_clock::now();
+    double time_omp = std::chrono::duration<double>(t4 - t3).count();
 
-  auto start = std::chrono::high_resolution_clock::now();
 
-  Kmeans_res RESULT = LLoid_algorithm(X, K, I_MAX, (TELEM)EPS);
+    /* std::cout << "Scalar : " << time_scalar << " s | iter: " << res_scalar.iter
+              << " | distortion: " << res_scalar.distortion << "\n";
+    */
 
-  auto end = std::chrono::high_resolution_clock::now();
+    std::cout << "OMP    : " << time_omp    << " s | iter: " << res_omp.iter
+              << " | distortion: " << res_omp.distortion << "\n";
+    
+    /*
+    std::cout << "Speedup: " << (time_scalar / time_omp) << "x" << "\n";
+    */
 
-  std::chrono::duration<double> finally = end - start;
-
-  std::cout << "Time:" << finally.count() << '\n';
-  std::cout << RESULT << '\n';
-
-  std::ofstream out_labels("../results/assignments.txt");
-
-  for (auto ind : RESULT.assigments) {
-    out_labels << ind << '\n';
-  }
-
-  std::ofstream out_centroids("../results/centroids.txt");
-  for (size_t i = 0; i < RESULT.centroids.get_rows(); i++) {
-
-    for (size_t j = 0; j < RESULT.centroids.get_cols(); j++) {
-      out_centroids << RESULT.centroids(i, j) << " ";
+    if (save_results) {
+        std::ofstream out_labels("../results/assignments.txt");
+        for (uint64_t ind : res_omp.assigments) {
+            out_labels << ind << '\n';
+        }
+        std::ofstream out_centroids("../results/centroids.txt");
+        for (uint64_t i = 0; i < res_omp.centroids.get_rows(); i++) {
+            for (uint64_t j = 0; j < res_omp.centroids.get_cols(); j++) {
+                out_centroids << res_omp.centroids(i, j) << " ";
+            }
+            out_centroids << '\n';
+        }
     }
-    out_centroids << '\n';
-  }
 }
 
 int main() {
 
-
-  run_test("../data/dataset2.txt", 5);
-  run_test("../data/dataset3.txt", 5);
-  //run_test("../data/dataset4.txt", 5);
-  run_test("../data/dataset1.txt", 5);
+    //run_benchmark("../data/dataset1.txt", 5,1,true);                          
+    run_benchmark("../data/dataset4.bin", 5);
 
   return 0;
 }

@@ -1,36 +1,42 @@
 #pragma once
-
+#include <stdint.h>
 #include <cstddef>
+#include <string_view>
 #include <vector>
 #include <ostream>
-#include "fstream"
 
-using TELEM = double;
+
+using TELEM = float;
 class Matrix{
 
-    size_t rows;
-    size_t cols;
+    uint64_t rows;
+    uint64_t cols;
 
     std::vector<TELEM> data; // (i,j) ~ i * cols + j
 
     public:
 
-    Matrix(size_t r, size_t c); 
+    Matrix(uint64_t r, uint64_t c); 
 
-    size_t get_rows() const;
+    uint64_t get_rows() const { return rows;}
 
-    size_t get_cols() const;
+    uint64_t get_cols() const {return  cols;}
 
-    const TELEM* row(size_t r) const;
 
-    TELEM* row(size_t r);
-    
-    TELEM& operator()(size_t r, size_t c);
+    TELEM& operator()(uint64_t r, uint64_t c){
 
-    const TELEM& operator()(size_t r, size_t c) const;
-    
+        return data[r * cols + c];
+    }
+
+    const TELEM& operator()(uint64_t r, uint64_t c) const {
+
+        return data[r * cols + c];
+       
+    }
     void zero();
 
     static Matrix load_matrix(const std::string& filename);
     friend std::ostream& operator<<(std::ostream& os, const Matrix& m);
+
+    static Matrix load_binary(const std::string& filename);
 };
